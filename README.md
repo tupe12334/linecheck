@@ -33,6 +33,33 @@ Use `cloc`/`tokei`/`scc` for a one-off repo-wide line-count report. Use `lineche
 
 ## Installation
 
+**Prebuilt binary** — no Rust toolchain required. Every release ships a self-contained
+binary for Linux (`x86_64`, `aarch64`), macOS (Intel, Apple Silicon) and Windows
+(`x86_64`), each with a `.sha256` checksum file. Browse them on the
+[latest release](https://github.com/tupe12334/linecheck/releases/latest).
+
+```bash
+# Newest tag, so this block never goes stale:
+TAG=$(curl -fsSL https://api.github.com/repos/tupe12334/linecheck/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+# x86_64-unknown-linux-gnu | aarch64-unknown-linux-gnu | x86_64-apple-darwin | aarch64-apple-darwin
+TARGET=x86_64-unknown-linux-gnu
+ARCHIVE="linecheck-$TAG-$TARGET.tar.gz"
+BASE="https://github.com/tupe12334/linecheck/releases/download/$TAG/$ARCHIVE"
+
+curl -LO "$BASE"
+curl -LO "$BASE.sha256"
+# macOS has no sha256sum, and slim Linux images have no shasum. Use whichever exists.
+if command -v sha256sum >/dev/null; then sha256sum -c "$ARCHIVE.sha256"; else shasum -a 256 -c "$ARCHIVE.sha256"; fi
+tar xzf "$ARCHIVE"
+sudo install "linecheck-$TAG-$TARGET/linecheck" /usr/local/bin/
+```
+
+On Windows, download `linecheck-$TAG-x86_64-pc-windows-msvc.zip` from the same release; it
+unpacks to a folder holding `linecheck.exe`.
+
+The Linux archives are glibc builds (`-gnu`), so they do not run on musl distributions such
+as Alpine — use `cargo install linecheck` there.
+
 **Rust / Cargo**
 ```bash
 cargo install linecheck
@@ -266,11 +293,13 @@ See the [`examples/`](examples/) folder for ready-to-use setups:
 `linecheck` is also available as a composite action ([`action.yml`](action.yml)), so you don't need to copy a workflow file by hand:
 
 ```yaml
-- uses: tupe12334/linecheck@main
+- uses: tupe12334/linecheck@v1.2.2
   with:
     paths: src/
     args: --strict
 ```
+
+Pin to a [release tag](https://github.com/tupe12334/linecheck/releases) (or a commit SHA), not `@main`, so a new commit on `main` can't change your CI.
 
 | Input | Default | Description |
 | --- | --- | --- |
