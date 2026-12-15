@@ -15,7 +15,7 @@ fn print_violations_warn_does_not_set_error_flag() {
     assert!(!has_error);
 }
 #[test]
-fn print_violations_unreadable_file_does_not_propagate_err() {
+fn print_violations_unreadable_file_sets_error_flag() {
     let path = std::path::PathBuf::from("/tmp/linecheck-display-test-nonexistent.txt");
     let mut has_error = false;
     print_violations(
@@ -24,4 +24,5 @@ fn print_violations_unreadable_file_does_not_propagate_err() {
         &with_limits(10, 20),
         &mut has_error,
     );
+    assert!(has_error);
 }

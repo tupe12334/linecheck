@@ -12,7 +12,7 @@ pub fn print_json(
     has_error: &mut bool,
 ) {
     let mut items: Vec<String> = Vec::new();
-    run(files, resolver, opts, |file, r| {
+    if run(files, resolver, opts, |file, r| {
         if !status_mode && r.status < Status::Warn {
             return;
         }
@@ -38,6 +38,8 @@ pub fn print_json(
             r.lines,
             msg_json(r.message.as_deref())
         ));
-    });
+    }) {
+        *has_error = true;
+    }
     emit_json(items);
 }

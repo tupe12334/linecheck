@@ -9,7 +9,7 @@ pub fn print_violations(
     opts: &CheckOptions,
     has_error: &mut bool,
 ) {
-    run(files, resolver, opts, |file, r| {
+    if run(files, resolver, opts, |file, r| {
         if r.status < Status::Warn {
             return;
         }
@@ -30,5 +30,7 @@ pub fn print_violations(
         if r.status == Status::Error {
             *has_error = true;
         }
-    });
+    }) {
+        *has_error = true;
+    }
 }

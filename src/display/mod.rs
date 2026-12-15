@@ -32,16 +32,19 @@ mod violations_tests_a;
 #[cfg(test)]
 mod violations_tests_b;
 
+/// Run `each` on every readable file; returns `true` if any file could not be read.
 pub(crate) fn run<F: FnMut(&PathBuf, FileResult)>(
     files: &[PathBuf],
     resolver: &mut ConfigResolver,
     opts: &CheckOptions,
     mut each: F,
-) {
+) -> bool {
+    let mut read_failed = false;
     for f in files {
-        match check_file(f, resolver.resolve(f).as_ref(), opts) {
-            Ok(r) => each(f, r),
-            Err(e) => eprintln!("Error: {e}"),
+        if let Err(e) = check_file(f, resolver.resolve(f).as_ref(), opts).map(|r| each(f, r)) {
+            eprintln!("Error: {e}");
+            read_failed = true;
         }
     }
+    read_failed
 }

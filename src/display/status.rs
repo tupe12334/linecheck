@@ -11,7 +11,7 @@ pub fn print_status(
     has_error: &mut bool,
 ) {
     let mut rows: Vec<Row> = Vec::new();
-    run(files, resolver, opts, |file, r| {
+    if run(files, resolver, opts, |file, r| {
         let Some(limit) = (if r.status == Status::Warn {
             r.warn_limit.or(r.error_limit)
         } else {
@@ -28,6 +28,8 @@ pub fn print_status(
             limit,
             status: r.status,
         });
-    });
+    }) {
+        *has_error = true;
+    }
     print_table(&rows);
 }
