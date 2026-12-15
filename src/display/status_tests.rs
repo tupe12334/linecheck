@@ -45,3 +45,28 @@ fn print_status_zero_limit_shows_zero_percent() {
     };
     print_status(&[path], &mut resolver(), &opts, &mut has_error);
 }
+#[test]
+fn print_status_unreadable_file_sets_error_flag() {
+    let path = std::path::PathBuf::from("/tmp/linecheck-status-test-nonexistent.txt");
+    let mut has_error = false;
+    print_status(
+        &[path],
+        &mut resolver(),
+        &with_limits(10, 20),
+        &mut has_error,
+    );
+    assert!(has_error);
+}
+#[test]
+fn print_json_unreadable_file_sets_error_flag() {
+    let path = std::path::PathBuf::from("/tmp/linecheck-json-test-nonexistent.txt");
+    let mut has_error = false;
+    super::json::print_json(
+        &[path],
+        &mut resolver(),
+        &unlimited(),
+        false,
+        &mut has_error,
+    );
+    assert!(has_error);
+}
