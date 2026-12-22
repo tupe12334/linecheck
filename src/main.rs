@@ -5,9 +5,7 @@ use anyhow::Result;
 use args::Args;
 use clap::Parser;
 use display::{print_json, print_status, print_violations};
-use linecheck::{
-    checker::CheckOptions, config::ConfigResolver, files::collect_files, preset::Preset,
-};
+use linecheck::{checker::CheckOptions, config::ConfigResolver, files::scan_files, preset::Preset};
 
 fn main() -> Result<()> {
     let args = Args::parse();
@@ -28,14 +26,14 @@ fn main() -> Result<()> {
         fallback_error,
     };
     let root_cfg = resolver.resolve(&std::env::current_dir().unwrap_or_default().join("__"));
-    let files = collect_files(
+    let (files, scan_failed) = scan_files(
         &args.paths,
         &root_cfg
             .as_ref()
             .map(|c| c.exclude.clone())
             .unwrap_or_default(),
     );
-    let mut has_error = false;
+    let mut has_error = scan_failed;
     if args.json {
         print_json(&files, &mut resolver, &opts, args.status, &mut has_error);
     } else if args.status {
