@@ -44,3 +44,21 @@ fn unreadable_dir_fails_until_excluded() {
         String::from_utf8_lossy(&second.stderr)
     );
 }
+
+#[test]
+fn excluded_file_passed_directly_is_skipped() {
+    // A file given as a direct argument must still honor `exclude`.
+    let tmp = tempfile::TempDir::new().unwrap();
+    std::fs::write(tmp.path().join("linecheck.yml"), "exclude:\n  - skip.txt\n").unwrap();
+    std::fs::write(tmp.path().join("skip.txt"), "x\n".repeat(500)).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_linecheck"))
+        .arg("skip.txt")
+        .current_dir(tmp.path())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "expected success for excluded file: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
