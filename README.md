@@ -307,6 +307,33 @@ Pin to a [release tag](https://github.com/tupe12334/linecheck/releases) (or a co
 | `args` | *(empty)* | Extra CLI flags (`--strict`, `--status`, `--json`, ...) |
 | `version` | *(latest)* | Pin a specific `linecheck` version |
 
+## Git pre-commit hook
+
+Catch an oversized file before it is committed.
+
+**[pre-commit](https://pre-commit.com) framework** — add this to `.pre-commit-config.yaml`. pre-commit installs `linecheck` for you:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: linecheck
+        name: linecheck
+        entry: linecheck
+        language: rust
+        additional_dependencies: ["cli:linecheck:1.2.1"]
+        types: [text]
+```
+
+**Plain git hook** — with `linecheck` installed, save this as `.git/hooks/pre-commit` and make it executable (`chmod +x`):
+
+```sh
+#!/bin/sh
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r linecheck --
+```
+
+Both check only the staged files, as they are in your working tree. Your [`linecheck.yml`](linecheck.yml) rules and `exclude` globs apply. Lockfiles are text files too, so add them to `exclude` if you commit them.
+
 ## Related projects
 
 - [moadim](https://moadim.io/) — loop engineering: build, schedule & run agent loops.
