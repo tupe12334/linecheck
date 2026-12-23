@@ -21,6 +21,6 @@ fn collect_files_excludes() {
 
 #[test]
 fn load_config_missing_file() {
-    let cfg = load_config(Path::new("nonexistent.yml"));
+    let cfg = load_config(Path::new("nonexistent.yml")).unwrap();
     assert!(cfg.rules.is_empty());
 }

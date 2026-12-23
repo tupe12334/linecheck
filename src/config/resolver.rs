@@ -1,13 +1,12 @@
-use super::{Config, warn_invalid_patterns};
+use super::{Config, ConfigError, load_config};
 use std::collections::HashMap;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Resolves per-file configs by walking up the directory tree, caching results.
 pub struct ConfigResolver {
     explicit: Option<PathBuf>,
     config_name: String,
-    cache: HashMap<PathBuf, Option<Config>>,
+    cache: HashMap<PathBuf, Config>,
 }
 
 impl ConfigResolver {
@@ -20,31 +19,32 @@ impl ConfigResolver {
             cache: HashMap::new(),
         }
     }
-    /// Returns the config for `file`, or `None` if no config file is found.
+    /// Returns the config for `file`, or `None`. An invalid config is reported on stderr and treated as absent.
     pub fn resolve(&mut self, file: &Path) -> Option<Config> {
-        if let Some(ref p) = self.explicit.clone() {
-            return self.load_cached(p.clone());
-        }
-        self.load_cached(
+        self.try_resolve(file)
+            .inspect_err(|e| eprintln!("{e}"))
+            .ok()
+            .flatten()
+    }
+    /// Like [`resolve`](Self::resolve), but returns the error for an invalid config.
+    pub fn try_resolve(&mut self, file: &Path) -> Result<Option<Config>, ConfigError> {
+        let path = self.explicit.clone().or_else(|| {
             file.parent()?
                 .ancestors()
                 .map(|a| a.join(&self.config_name))
-                .find(|c| c.exists())?,
-        )
+                .find(|c| c.exists())
+        });
+        path.map_or(Ok(None), |p| self.load_cached(p))
     }
-    fn load_cached(&mut self, path: PathBuf) -> Option<Config> {
-        self.cache
-            .entry(path.clone())
-            .or_insert_with(|| {
-                fs::read_to_string(&path).ok().and_then(|s| {
-                    serde_yaml::from_str::<Config>(&s)
-                        .inspect_err(|e| {
-                            eprintln!("Warning: failed to parse config {}: {e}", path.display());
-                        })
-                        .ok()
-                        .inspect(|c| warn_invalid_patterns(c, &path))
-                })
-            })
-            .clone()
+    fn load_cached(&mut self, path: PathBuf) -> Result<Option<Config>, ConfigError> {
+        if let Some(cfg) = self.cache.get(&path) {
+            return Ok(Some(cfg.clone()));
+        }
+        if !path.exists() {
+            return Ok(None);
+        }
+        let cfg = load_config(&path)?;
+        self.cache.insert(path, cfg.clone());
+        Ok(Some(cfg))
     }
 }

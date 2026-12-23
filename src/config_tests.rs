@@ -5,17 +5,59 @@ use tempfile::TempDir;
 
 #[test]
 fn load_config_missing_file_returns_default() {
-    let cfg = load_config(Path::new("nonexistent.yml"));
+    let cfg = load_config(Path::new("nonexistent.yml")).unwrap();
     assert!(cfg.rules.is_empty());
 }
 
 #[test]
-fn load_config_invalid_yaml_returns_default() {
+fn load_config_invalid_yaml_is_an_error() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("bad.yml");
     fs::write(&path, "invalid: [unclosed: {bracket").unwrap();
-    let cfg = load_config(&path);
-    assert!(cfg.rules.is_empty());
+    let err = load_config(&path).unwrap_err();
+    let msg = err.to_string();
+    assert!(
+        msg.starts_with("error[LC001]: invalid config file "),
+        "{msg}"
+    );
+    assert!(msg.contains("bad.yml"), "{msg}");
+    assert!(msg.contains("fix:"), "{msg}");
+}
+
+#[test]
+fn load_config_unknown_top_level_key_is_an_error() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("linecheck.yml");
+    fs::write(&path, "ruless: []\n").unwrap();
+    let msg = load_config(&path).unwrap_err().to_string();
+    assert!(msg.contains("unknown field `ruless`"), "{msg}");
+}
+
+#[test]
+fn load_config_unknown_rule_key_is_an_error() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("linecheck.yml");
+    fs::write(&path, "rules:\n  - pattern: \"**/*.rs\"\n    warm: 10\n").unwrap();
+    let msg = load_config(&path).unwrap_err().to_string();
+    assert!(msg.contains("unknown field `warm`"), "{msg}");
+}
+
+#[test]
+fn load_config_unreadable_path_is_an_error() {
+    let dir = TempDir::new().unwrap();
+    let msg = load_config(dir.path()).unwrap_err().to_string();
+    assert!(
+        msg.starts_with("error[LC002]: invalid config file "),
+        "{msg}"
+    );
+}
+
+#[test]
+fn load_config_empty_file_is_default() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("linecheck.yml");
+    fs::write(&path, "").unwrap();
+    assert_eq!(load_config(&path).unwrap(), Config::default());
 }
 
 #[test]

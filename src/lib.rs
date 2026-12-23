@@ -24,7 +24,7 @@ pub mod result;
 pub mod rule;
 
 pub use checker::{CheckOptions, check_content, check_file};
-pub use config::{Config, ConfigResolver, load_config};
+pub use config::{Config, ConfigError, ConfigResolver, load_config};
 pub use files::{collect_files, scan_files};
 pub use preset::Preset;
 pub use result::{FileResult, Status};

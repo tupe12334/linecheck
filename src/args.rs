@@ -1,5 +1,6 @@
+use crate::fatal::fail;
 use clap::{ArgGroup, Parser};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -13,8 +14,8 @@ pub struct Args {
     pub paths: Vec<PathBuf>,
     #[arg(long, help = "Override line limit for all files")]
     pub max_lines: Option<usize>,
-    #[arg(long, default_value = "linecheck.yml", help = "Path to config file")]
-    pub config: PathBuf,
+    #[arg(long, help = "Path to config file (must exist)")]
+    pub config: Option<PathBuf>,
     #[arg(
         long,
         help = "Show all files with their line counts and usage percentage"
@@ -33,15 +34,16 @@ pub struct Args {
 }
 
 impl Args {
-    pub fn config_path(&self) -> Option<std::path::PathBuf> {
-        let c = &self.config;
-        if c.strip_prefix(".").unwrap_or(c) != std::path::Path::new("linecheck.yml") {
-            if !c.exists() {
-                eprintln!("Error: config file '{}' not found", c.display());
-                std::process::exit(1);
-            }
-            return Some(c.clone());
+    /// Returns the pinned config path, or `None` for hierarchical lookup.
+    /// An explicit `--config` that does not exist is fatal, even when it names the default file.
+    pub fn config_path(&self) -> Option<PathBuf> {
+        let c = self.config.as_ref()?;
+        if !c.exists() {
+            fail(&format_args!(
+                "error[LC003]: config file not found: {}\n  fix: check the --config path, or leave out --config to use linecheck.yml from the project",
+                c.display()
+            ));
         }
-        None
+        (c.strip_prefix(".").unwrap_or(c) != Path::new("linecheck.yml")).then(|| c.clone())
     }
 }
