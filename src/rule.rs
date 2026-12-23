@@ -3,6 +3,7 @@ use serde::Deserialize;
 
 /// A single pattern/limit pair inside a [`crate::Config`].
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct Rule {
     /// Glob pattern matched against file paths (e.g. `"**/*.rs"`).
     pub pattern: String,

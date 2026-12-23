@@ -231,7 +231,22 @@ The file will be skipped regardless of its line count. There is no partial ignor
 | Code | Meaning |
 | ---- | ------- |
 | `0`  | All files within limits (warnings are printed but non-blocking) |
-| `1`  | One or more files exceed the error threshold |
+| `1`  | One or more files exceed the error threshold, a file cannot be read, a path does not exist, or a config is invalid |
+
+Configuration and path errors print a code, the file, the problem and the fix:
+
+```
+error[LC001]: invalid config file linecheck.yml
+  problem: unknown field `ruless`, expected `rules` or `exclude`
+  fix: correct the YAML, or remove the unknown key (valid keys: rules, exclude), then rerun
+```
+
+| Code | Meaning |
+| ---- | ------- |
+| `LC001` | `linecheck.yml` is not valid YAML, has a wrong type, or contains an unknown key |
+| `LC002` | `linecheck.yml` exists but cannot be read |
+| `LC003` | The file passed to `--config` does not exist |
+| `LC004` | A path argument does not exist |
 
 ## Library usage
 

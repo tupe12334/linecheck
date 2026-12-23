@@ -1,11 +1,12 @@
-use super::filters::excluded;
+use super::filters::{excluded, hidden};
 use glob::Pattern;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use walkdir::WalkDir;
 
 /// Like [`collect_files`](super::collect_files), but also reports failures.
 ///
-/// Returns `(files, failed)`: `failed` is true if a directory could not be traversed.
+/// Returns `(files, failed)`: `failed` is true if a directory could not be traversed
+/// or a path does not exist.
 #[must_use]
 pub fn scan_files(paths: &[PathBuf], exclude: &[String]) -> (Vec<PathBuf>, bool) {
     let pats: Vec<Pattern> = exclude
@@ -37,14 +38,12 @@ pub fn scan_files(paths: &[PathBuf], exclude: &[String]) -> (Vec<PathBuf>, bool)
                 }
             }
         } else {
-            eprintln!("Warning: path not found: {}", path.display());
+            eprintln!(
+                "error[LC004]: path not found: {}\n  fix: check the path argument, or remove it",
+                path.display()
+            );
+            failed = true;
         }
     }
     (files, failed)
-}
-
-fn hidden(path: &Path) -> bool {
-    path.file_name()
-        .and_then(|n| n.to_str())
-        .is_some_and(|s| s.starts_with('.') && s.len() > 1)
 }

@@ -1,38 +1,31 @@
 mod args;
 mod display;
+mod fatal;
+mod options;
 
 use anyhow::Result;
 use args::Args;
 use clap::Parser;
 use display::{print_json, print_status, print_violations};
-use linecheck::{checker::CheckOptions, config::ConfigResolver, files::scan_files, preset::Preset};
+use fatal::fail;
+use linecheck::{config::ConfigResolver, files::scan_files};
+use options::check_options;
 
 fn main() -> Result<()> {
     let args = Args::parse();
     let mut resolver = ConfigResolver::new(args.config_path(), "linecheck.yml");
-    let preset = args
-        .strict
-        .then_some(Preset::Strict)
-        .or(args.default_preset.then_some(Preset::Default))
-        .or(args.loose.then_some(Preset::Loose))
-        .or(args.free.then_some(Preset::Free));
-    let (fallback_warn, fallback_error) = preset.map(|p: Preset| p.limits()).unwrap_or((
-        Some(linecheck::preset::DEFAULT_WARN),
-        Some(linecheck::preset::DEFAULT_ERROR),
-    ));
-    let opts = CheckOptions {
-        max_lines: args.max_lines,
-        fallback_warn,
-        fallback_error,
-    };
-    let root_cfg = resolver.resolve(&std::env::current_dir().unwrap_or_default().join("__"));
+    let opts = check_options(&args);
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let root_cfg = resolver
+        .try_resolve(&cwd.join("__"))
+        .unwrap_or_else(|e| fail(&e));
     let (files, scan_failed) = scan_files(
         &args.paths,
-        &root_cfg
-            .as_ref()
-            .map(|c| c.exclude.clone())
-            .unwrap_or_default(),
+        &root_cfg.map(|c| c.exclude).unwrap_or_default(),
     );
+    if let Some(e) = files.iter().find_map(|f| resolver.try_resolve(f).err()) {
+        fail(&e);
+    }
     let mut has_error = scan_failed;
     if args.json {
         print_json(&files, &mut resolver, &opts, args.status, &mut has_error);
