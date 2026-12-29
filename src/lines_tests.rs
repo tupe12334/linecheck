@@ -29,8 +29,10 @@ fn ignore_marker_detected() {
 
 #[test]
 fn file_info_missing_file_returns_err() {
-    let result = file_info(Path::new("/tmp/linecheck-test-nonexistent-xyz.txt"));
-    assert!(result.is_err());
+    let path = Path::new("/tmp/linecheck-test-nonexistent-xyz.txt");
+    let err = file_info(path).unwrap_err();
+    let read = err.downcast_ref::<crate::error::ReadError>().unwrap();
+    assert_eq!((read.message().code, read.path.as_path()), ("LC006", path));
 }
 
 #[test]

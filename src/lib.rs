@@ -16,6 +16,7 @@
 
 pub mod checker;
 pub mod config;
+pub mod error;
 pub mod files;
 mod glob_path;
 pub mod lines;
@@ -23,9 +24,10 @@ pub mod preset;
 pub mod result;
 pub mod rule;
 
-pub use checker::{CheckOptions, check_content, check_file};
-pub use config::{Config, ConfigResolver, load_config};
-pub use files::{collect_files, scan_files};
+pub use checker::{CheckOptions, check_content, check_file, try_check_file};
+pub use config::{Config, ConfigResolver, load_config, parse_config, try_load_config};
+pub use error::{ConfigError, CwdError, Message, PathError, ReadError, WalkError};
+pub use files::{collect_files, print_scan_errors, scan_files, scan_files_detailed};
 pub use preset::Preset;
 pub use result::{FileResult, Status};
 pub use rule::Rule;

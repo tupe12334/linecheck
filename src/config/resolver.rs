@@ -1,13 +1,12 @@
-use super::{Config, warn_invalid_patterns};
-use std::collections::HashMap;
-use std::fs;
+use super::cache::Cache;
+use super::{Config, ConfigError};
 use std::path::{Path, PathBuf};
 
 /// Resolves per-file configs by walking up the directory tree, caching results.
 pub struct ConfigResolver {
     explicit: Option<PathBuf>,
     config_name: String,
-    cache: HashMap<PathBuf, Option<Config>>,
+    cache: Cache,
 }
 
 impl ConfigResolver {
@@ -17,34 +16,24 @@ impl ConfigResolver {
         Self {
             explicit,
             config_name: config_name.to_owned(),
-            cache: HashMap::new(),
+            cache: Cache::default(),
         }
     }
-    /// Returns the config for `file`, or `None` if no config file is found.
+    /// Returns the config for `file`, or `None`. An invalid config is reported once on stderr and treated as absent.
     pub fn resolve(&mut self, file: &Path) -> Option<Config> {
-        if let Some(ref p) = self.explicit.clone() {
-            return self.load_cached(p.clone());
-        }
-        self.load_cached(
+        self.try_resolve(file).unwrap_or_else(|e| {
+            self.cache.print_once(&e);
+            None
+        })
+    }
+    /// Like [`resolve`](Self::resolve), but returns the error for an invalid config.
+    pub fn try_resolve(&mut self, file: &Path) -> Result<Option<Config>, ConfigError> {
+        let path = self.explicit.clone().or_else(|| {
             file.parent()?
                 .ancestors()
                 .map(|a| a.join(&self.config_name))
-                .find(|c| c.exists())?,
-        )
-    }
-    fn load_cached(&mut self, path: PathBuf) -> Option<Config> {
-        self.cache
-            .entry(path.clone())
-            .or_insert_with(|| {
-                fs::read_to_string(&path).ok().and_then(|s| {
-                    serde_yaml::from_str::<Config>(&s)
-                        .inspect_err(|e| {
-                            eprintln!("Warning: failed to parse config {}: {e}", path.display());
-                        })
-                        .ok()
-                        .inspect(|c| warn_invalid_patterns(c, &path))
-                })
-            })
-            .clone()
+                .find(|c| c.exists())
+        });
+        path.map_or(Ok(None), |p| self.cache.load(p))
     }
 }

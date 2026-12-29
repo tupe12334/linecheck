@@ -231,7 +231,7 @@ The file will be skipped regardless of its line count. There is no partial ignor
 | Code | Meaning |
 | ---- | ------- |
 | `0`  | All files within limits (warnings are printed but non-blocking) |
-| `1`  | One or more files exceed the error threshold |
+| `1`  | One or more files exceed the error threshold, a file cannot be read, a path does not exist, or a config is invalid |
 
 ## Library usage
 

@@ -48,37 +48,32 @@ fn default_config_missing_does_not_error() {
 }
 
 #[test]
-fn dotslash_default_config_is_not_explicit() {
-    // "--config ./linecheck.yml" should behave like the default (no error when absent),
-    // not like an explicit path (which errors when absent).
+fn dotslash_default_config_missing_is_an_error() {
+    // An explicit --config must exist, even when it names the default file.
     let tmp = tempfile::TempDir::new().unwrap();
     std::fs::write(tmp.path().join("a.rs"), "fn main() {}\n").unwrap();
     let out = bin()
         .args(["--config", "./linecheck.yml"])
         .arg(tmp.path())
+        .current_dir(tmp.path())
         .output()
         .unwrap();
-    assert!(
-        out.status.success(),
-        "stderr: {}",
-        String::from_utf8_lossy(&out.stderr)
-    );
+    assert_eq!(out.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("error[LC003]"), "stderr: {stderr}");
 }
 
 #[test]
-fn nonexistent_path_warns_on_stderr() {
+fn nonexistent_path_is_an_error() {
     let out = bin()
         .arg("/tmp/linecheck-nonexistent-dir-xyz")
         .output()
         .unwrap();
-    assert!(
-        out.status.success(),
-        "should exit 0 (no files checked = no errors)"
-    );
+    assert_eq!(out.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
-        stderr.contains("not found"),
-        "expected 'not found' warning in: {stderr}"
+        stderr.contains("error[LC004]: path not found: /tmp/linecheck-nonexistent-dir-xyz"),
+        "expected LC004 in stderr: {stderr}"
     );
 }
 

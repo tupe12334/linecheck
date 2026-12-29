@@ -8,9 +8,11 @@
 //! point a future Go binding (e.g. via a WASI build consumed by wazero/wasmtime-go,
 //! since `wasm-bindgen`'s JS glue isn't usable from Go) would reuse instead of
 //! reimplementing the check logic.
+mod js_error;
 mod result;
 
-use linecheck::{CheckOptions, Config, check_content};
+use js_error::js_error;
+use linecheck::{CheckOptions, check_content, parse_config};
 use result::CheckResult;
 use std::path::Path;
 use wasm_bindgen::prelude::*;
@@ -22,6 +24,8 @@ use wasm_bindgen::prelude::*;
 /// - `content`: the file's contents.
 /// - `config_yaml`: optional `linecheck.yml` source; omit (`undefined`/`null`) to fall
 ///   back to the built-in 200/400 warn/error thresholds.
+///
+/// An invalid config throws a JS `Error` with `code` (`"LC001"`), `problem` and `fix`.
 #[wasm_bindgen]
 pub fn check(
     filename: &str,
@@ -29,9 +33,9 @@ pub fn check(
     config_yaml: Option<String>,
 ) -> Result<JsValue, JsValue> {
     let config = config_yaml
-        .map(|yaml| serde_yaml::from_str::<Config>(&yaml))
+        .map(|yaml| parse_config(&yaml))
         .transpose()
-        .map_err(|e| JsValue::from_str(&format!("invalid linecheck config: {e}")))?;
+        .map_err(|e| js_error(&e))?;
 
     let result = check_content(
         Path::new(filename),

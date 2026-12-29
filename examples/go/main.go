@@ -67,6 +67,9 @@ func run() error {
 	if err := assertField(errResult, "status", "error"); err != nil {
 		return err
 	}
+	if err := assertField(errResult, "code", "LC001"); err != nil {
+		return err
+	}
 	fmt.Println("error:", errResult)
 	return nil
 }

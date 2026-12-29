@@ -22,5 +22,6 @@
 //! it asserts the round-trip result, not just prints it.
 
 mod check;
+mod error_parts;
 mod memory;
 mod result;

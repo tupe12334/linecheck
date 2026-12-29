@@ -43,3 +43,27 @@ fn collect_files_nonexistent_path_warns_to_stderr() {
     let files = collect_files(&[path], &[]);
     assert!(files.is_empty());
 }
+
+#[test]
+fn scan_files_missing_path_reports_failure() {
+    let path = std::path::PathBuf::from("/tmp/linecheck-test-nonexistent-path-xyz");
+    let (files, missing, failed) = scan_files_detailed(std::slice::from_ref(&path), &[]);
+    assert!(files.is_empty());
+    assert!(failed.is_empty());
+    assert_eq!(missing[0].path, path);
+}
+
+#[cfg(unix)]
+#[test]
+fn collect_files_skips_an_unreadable_dir() {
+    use std::os::unix::fs::PermissionsExt;
+    let tmp = tempfile::TempDir::new().unwrap();
+    let mode = |m| std::fs::set_permissions(tmp.path(), std::fs::Permissions::from_mode(m));
+    mode(0o000).unwrap();
+    let Err(_) = std::fs::read_dir(tmp.path()) else {
+        return;
+    }; // root reads it anyway
+    let files = collect_files(&[tmp.path().to_path_buf()], &[]);
+    mode(0o755).unwrap();
+    assert!(files.is_empty());
+}
