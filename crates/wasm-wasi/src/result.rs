@@ -1,4 +1,5 @@
-use linecheck::{FileResult, Status};
+use crate::error_parts::ErrorParts;
+use linecheck::{ConfigError, FileResult, Status};
 
 #[derive(serde::Serialize)]
 pub(crate) struct CheckResult {
@@ -7,18 +8,21 @@ pub(crate) struct CheckResult {
     warn_limit: Option<usize>,
     error_limit: Option<usize>,
     message: Option<String>,
+    #[serde(flatten)]
+    error: Option<ErrorParts>,
 }
 
 impl CheckResult {
     /// Build a result for a malformed `config_yaml` input, since the WASI ABI has
     /// no separate error channel — the host distinguishes it by `status == "error"`.
-    pub(crate) fn config_error(message: String) -> Self {
+    pub(crate) fn config_error(e: &ConfigError) -> Self {
         Self {
             status: "error",
             lines: 0,
             warn_limit: None,
             error_limit: None,
-            message: Some(message),
+            message: Some(e.to_string()),
+            error: Some(e.message().into()),
         }
     }
 }
@@ -35,6 +39,7 @@ impl From<FileResult> for CheckResult {
             warn_limit: result.warn_limit,
             error_limit: result.error_limit,
             message: result.message,
+            error: None,
         }
     }
 }

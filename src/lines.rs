@@ -1,6 +1,6 @@
 //! Low-level line counting and inline-ignore detection.
-use anyhow::{Context, Result};
-use std::fs;
+use crate::checker::read_info;
+use anyhow::Result;
 use std::path::Path;
 
 // Escape ':' as \x3a so this file does not contain the marker as a raw literal
@@ -10,13 +10,10 @@ const IGNORE_MARKER: &[u8] = b"linecheck\x3aignore";
 /// Read `path` and return `(line_count, is_ignored)`.
 ///
 /// `is_ignored` is `true` when the file contains the ignore marker anywhere.
+///
+/// An unreadable file gives a [`crate::ReadError`]; get it with `downcast_ref`.
 pub fn file_info(path: &Path) -> Result<(usize, bool)> {
-    read_info(path).with_context(|| format!("reading {}", path.display()))
-}
-
-/// Like [`file_info`], with the typed I/O error.
-pub(crate) fn read_info(path: &Path) -> std::io::Result<(usize, bool)> {
-    fs::read(path).map(|data| content_info(&data))
+    Ok(read_info(path)?)
 }
 
 /// Compute `(line_count, is_ignored)` directly from in-memory bytes (used by

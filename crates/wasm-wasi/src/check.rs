@@ -8,7 +8,7 @@ use std::path::Path;
 /// Args are read as UTF-8 byte ranges out of linear memory (`config_len == 0`
 /// means "no config, use built-in 200/400 warn/error thresholds"). Returns a
 /// packed `(ptr << 32) | len` pointing at a JSON-encoded result object; a
-/// malformed config yields `status: "error"`. Caller must free the returned
+/// malformed config yields `status: "error"` with `code`, `problem` and `fix`. Caller must free the returned
 /// pointer with [`crate::memory::dealloc`].
 ///
 /// # Safety
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn check(
     let config_yaml = (config_len > 0).then(|| unsafe { read_str(config_ptr, config_len) });
 
     let out = match config_yaml.map(parse_config) {
-        Some(Err(e)) => CheckResult::config_error(e.to_string()),
+        Some(Err(e)) => CheckResult::config_error(&e),
         Some(Ok(config)) => CheckResult::from(check_content(
             Path::new(filename),
             content,

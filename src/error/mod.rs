@@ -11,7 +11,7 @@
 //! - `src/config/load.rs` (`load_config`) and `src/config/cache.rs`
 //!   (`ConfigResolver::resolve`): config errors in calls that return no error.
 //! - `crates/wasm/src/js_error.rs`: a config error as a JS `Error` with `code`, `problem`, `fix`.
-//! - `crates/wasm-wasi/src/check.rs`: the config error text in the JSON result.
+//! - `crates/wasm-wasi/src/check.rs`: a config error as `code`, `problem`, `fix` in the JSON result.
 //! - `src/config/validate.rs` prints an uncoded invalid-pattern warning (issue #75).
 mod config;
 mod cwd;
