@@ -238,7 +238,7 @@ Configuration and path errors print a code, the file, the problem and the fix:
 ```
 error[LC001]: invalid config file linecheck.yml
   problem: unknown field `ruless`, expected `rules` or `exclude`
-  fix: correct the YAML, or remove the unknown key (valid keys: rules, exclude), then rerun
+  fix: correct the YAML, or remove the unknown key named above, then rerun
 ```
 
 | Code | Meaning |
@@ -247,6 +247,7 @@ error[LC001]: invalid config file linecheck.yml
 | `LC002` | `linecheck.yml` exists but cannot be read |
 | `LC003` | The file passed to `--config` does not exist |
 | `LC004` | A path argument does not exist |
+| `LC005` | The current directory cannot be read |
 
 ## Library usage
 

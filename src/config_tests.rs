@@ -5,7 +5,7 @@ use tempfile::TempDir;
 
 #[test]
 fn load_config_missing_file_returns_default() {
-    let cfg = load_config(Path::new("nonexistent.yml")).unwrap();
+    let cfg = load_config(Path::new("nonexistent.yml"));
     assert!(cfg.rules.is_empty());
 }
 
@@ -14,7 +14,7 @@ fn load_config_invalid_yaml_is_an_error() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("bad.yml");
     fs::write(&path, "invalid: [unclosed: {bracket").unwrap();
-    let err = load_config(&path).unwrap_err();
+    let err = try_load_config(&path).unwrap_err();
     let msg = err.to_string();
     assert!(
         msg.starts_with("error[LC001]: invalid config file "),
@@ -29,7 +29,7 @@ fn load_config_unknown_top_level_key_is_an_error() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("linecheck.yml");
     fs::write(&path, "ruless: []\n").unwrap();
-    let msg = load_config(&path).unwrap_err().to_string();
+    let msg = try_load_config(&path).unwrap_err().to_string();
     assert!(msg.contains("unknown field `ruless`"), "{msg}");
 }
 
@@ -38,14 +38,14 @@ fn load_config_unknown_rule_key_is_an_error() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("linecheck.yml");
     fs::write(&path, "rules:\n  - pattern: \"**/*.rs\"\n    warm: 10\n").unwrap();
-    let msg = load_config(&path).unwrap_err().to_string();
+    let msg = try_load_config(&path).unwrap_err().to_string();
     assert!(msg.contains("unknown field `warm`"), "{msg}");
 }
 
 #[test]
 fn load_config_unreadable_path_is_an_error() {
     let dir = TempDir::new().unwrap();
-    let msg = load_config(dir.path()).unwrap_err().to_string();
+    let msg = try_load_config(dir.path()).unwrap_err().to_string();
     assert!(
         msg.starts_with("error[LC002]: invalid config file "),
         "{msg}"
@@ -57,7 +57,7 @@ fn load_config_empty_file_is_default() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("linecheck.yml");
     fs::write(&path, "").unwrap();
-    assert_eq!(load_config(&path).unwrap(), Config::default());
+    assert_eq!(try_load_config(&path).unwrap(), Config::default());
 }
 
 #[test]
@@ -73,4 +73,10 @@ fn warn_invalid_glob_pattern_does_not_panic() {
         exclude: vec!["[also-invalid".into()],
     };
     warn_invalid_patterns(&cfg, Path::new("test.yml"));
+}
+
+#[test]
+fn load_config_unusable_file_returns_default() {
+    let dir = TempDir::new().unwrap();
+    assert_eq!(load_config(dir.path()), Config::default());
 }

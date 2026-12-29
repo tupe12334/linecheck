@@ -47,7 +47,8 @@ fn collect_files_nonexistent_path_warns_to_stderr() {
 #[test]
 fn scan_files_missing_path_reports_failure() {
     let path = std::path::PathBuf::from("/tmp/linecheck-test-nonexistent-path-xyz");
-    let (files, failed) = scan_files(&[path], &[]);
+    let (files, missing, failed) = scan_files(std::slice::from_ref(&path), &[]);
     assert!(files.is_empty());
-    assert!(failed);
+    assert!(!failed);
+    assert_eq!(missing[0].path, path);
 }

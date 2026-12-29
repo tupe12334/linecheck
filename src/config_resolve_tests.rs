@@ -24,15 +24,11 @@ fn try_resolve_nested_invalid_hierarchical_config_is_error() {
 }
 
 #[test]
-fn try_resolve_missing_explicit_config_is_none() {
+fn try_resolve_missing_explicit_config_is_error() {
     let dir = TempDir::new().unwrap();
     let mut resolver = ConfigResolver::new(Some(dir.path().join("nope.yml")), "linecheck.yml");
-    assert!(
-        resolver
-            .try_resolve(&dir.path().join("f.txt"))
-            .unwrap()
-            .is_none()
-    );
+    let err = resolver.try_resolve(&dir.path().join("f.txt")).unwrap_err();
+    assert!(err.to_string().starts_with("error[LC003]"));
 }
 
 #[test]

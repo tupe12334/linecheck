@@ -1,19 +1,21 @@
 use super::filters::{excluded, hidden};
+use crate::error::PathError;
 use glob::Pattern;
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
 /// Like [`collect_files`](super::collect_files), but also reports failures.
 ///
-/// Returns `(files, failed)`: `failed` is true if a directory could not be traversed
-/// or a path does not exist.
+/// Returns `(files, missing, failed)`: `missing` holds the paths that do not exist,
+/// and `failed` is true if a directory could not be traversed.
 #[must_use]
-pub fn scan_files(paths: &[PathBuf], exclude: &[String]) -> (Vec<PathBuf>, bool) {
+pub fn scan_files(paths: &[PathBuf], exclude: &[String]) -> (Vec<PathBuf>, Vec<PathError>, bool) {
     let pats: Vec<Pattern> = exclude
         .iter()
         .filter_map(|p| Pattern::new(p).ok())
         .collect();
     let mut files = Vec::new();
+    let mut missing = Vec::new();
     let mut failed = false;
     for path in paths {
         if path.is_file() {
@@ -38,12 +40,8 @@ pub fn scan_files(paths: &[PathBuf], exclude: &[String]) -> (Vec<PathBuf>, bool)
                 }
             }
         } else {
-            eprintln!(
-                "error[LC004]: path not found: {}\n  fix: check the path argument, or remove it",
-                path.display()
-            );
-            failed = true;
+            missing.push(PathError { path: path.clone() });
         }
     }
-    (files, failed)
+    (files, missing, failed)
 }

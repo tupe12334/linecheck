@@ -1,4 +1,4 @@
-use super::{Config, ConfigError, load_config};
+use super::{Config, ConfigError, try_load_config};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -41,9 +41,9 @@ impl ConfigResolver {
             return Ok(Some(cfg.clone()));
         }
         if !path.exists() {
-            return Ok(None);
+            return Err(ConfigError::NotFound { path });
         }
-        let cfg = load_config(&path)?;
+        let cfg = try_load_config(&path)?;
         self.cache.insert(path, cfg.clone());
         Ok(Some(cfg))
     }

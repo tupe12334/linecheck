@@ -66,3 +66,18 @@ fn valid_config_exits_zero() {
     let tmp = project(Some("exclude:\n  - \"*.md\"\n"));
     assert!(run_in(tmp.path(), &["."]).status.success());
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn removed_working_directory_exits_nonzero() {
+    let tmp = tempfile::TempDir::new().unwrap();
+    let out = Command::new("sh")
+        .args(["-c", "rmdir \"$1\" && exec \"$0\""])
+        .arg(env!("CARGO_BIN_EXE_linecheck"))
+        .arg(tmp.path())
+        .current_dir(tmp.path())
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("error[LC005]"));
+}

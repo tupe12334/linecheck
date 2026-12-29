@@ -1,5 +1,6 @@
 use crate::fatal::fail;
 use clap::{ArgGroup, Parser};
+use linecheck::ConfigError;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser, Debug)]
@@ -39,10 +40,7 @@ impl Args {
     pub fn config_path(&self) -> Option<PathBuf> {
         let c = self.config.as_ref()?;
         if !c.exists() {
-            fail(&format_args!(
-                "error[LC003]: config file not found: {}\n  fix: check the --config path, or leave out --config to use linecheck.yml from the project",
-                c.display()
-            ));
+            fail(&ConfigError::NotFound { path: c.clone() });
         }
         (c.strip_prefix(".").unwrap_or(c) != Path::new("linecheck.yml")).then(|| c.clone())
     }
