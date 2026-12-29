@@ -33,7 +33,7 @@ pub fn try_load_config(path: &Path) -> Result<Config, ConfigError> {
         }
     };
     let cfg: Config = serde_yaml::from_str(&text).map_err(|e| ConfigError::Parse {
-        path: path.to_path_buf(),
+        path: Some(path.to_path_buf()),
         message: e.to_string(),
     })?;
     warn_invalid_patterns(&cfg, path);

@@ -11,8 +11,12 @@ const IGNORE_MARKER: &[u8] = b"linecheck\x3aignore";
 ///
 /// `is_ignored` is `true` when the file contains the ignore marker anywhere.
 pub fn file_info(path: &Path) -> Result<(usize, bool)> {
-    let data = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    Ok(content_info(&data))
+    read_info(path).with_context(|| format!("reading {}", path.display()))
+}
+
+/// Like [`file_info`], with the typed I/O error.
+pub(crate) fn read_info(path: &Path) -> std::io::Result<(usize, bool)> {
+    fs::read(path).map(|data| content_info(&data))
 }
 
 /// Compute `(line_count, is_ignored)` directly from in-memory bytes (used by
@@ -37,11 +41,7 @@ pub fn count_newlines(data: &[u8]) -> usize {
         return 0;
     }
     let newlines = data.iter().filter(|&&b| b == b'\n').count();
-    if data.last() != Some(&b'\n') {
-        newlines + 1
-    } else {
-        newlines
-    }
+    newlines + usize::from(data.last() != Some(&b'\n'))
 }
 
 #[cfg(test)]

@@ -12,10 +12,10 @@ pub enum ConfigError {
         /// The underlying I/O error.
         source: io::Error,
     },
-    /// The file is not a valid config: bad YAML, a wrong type, or an unknown key.
+    /// The text is not a valid config: bad YAML, a wrong type, a missing field or an unknown key.
     Parse {
-        /// The config file.
-        path: PathBuf,
+        /// The config file, or `None` for in-memory text.
+        path: Option<PathBuf>,
         /// The parser's description, including line and column.
         message: String,
     },
@@ -26,4 +26,11 @@ pub enum ConfigError {
     },
 }
 
-impl std::error::Error for ConfigError {}
+impl std::error::Error for ConfigError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Read { source, .. } => Some(source),
+            _ => None,
+        }
+    }
+}

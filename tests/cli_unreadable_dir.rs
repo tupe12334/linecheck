@@ -21,6 +21,10 @@ fn unreadable_dir_fails_until_excluded() {
     std::fs::create_dir(&locked).unwrap();
     std::fs::write(locked.join("a.txt"), "x\n").unwrap();
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+    // Root reads it anyway, so the check proves nothing there.
+    let Err(_) = std::fs::read_dir(&locked) else {
+        return;
+    };
 
     let first = bin(tmp.path());
 
@@ -51,11 +55,12 @@ fn unreadable_file_fails_with_cause() {
     let file = tmp.path().join("a.txt");
     std::fs::write(&file, "x\n").unwrap();
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
+    let Err(_) = std::fs::read(&file) else { return }; // root reads it anyway
     let out = bin(tmp.path());
     assert_eq!(out.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
-        stderr.contains("error[LC006]") && stderr.contains("problem: Permission denied"),
+        stderr.contains("error[LC006]") && stderr.contains("problem: permission denied"),
         "{stderr}"
     );
 }

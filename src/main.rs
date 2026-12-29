@@ -8,7 +8,9 @@ use args::Args;
 use clap::Parser;
 use display::{print_json, print_status, print_violations};
 use fatal::fail;
-use linecheck::{config::ConfigResolver, error::CwdError, files::scan_files};
+use linecheck::config::ConfigResolver;
+use linecheck::error::CwdError;
+use linecheck::files::{print_scan_errors, scan_files_detailed};
 use options::check_options;
 
 fn main() -> Result<()> {
@@ -21,13 +23,8 @@ fn main() -> Result<()> {
         Ok(cfg) => (cfg.map(|c| c.exclude).unwrap_or_default(), None),
         Err(e) => (Vec::new(), Some(e)),
     };
-    let (files, missing, unreadable) = scan_files(&args.paths, &exclude);
-    for e in &missing {
-        eprintln!("{e}");
-    }
-    for e in &unreadable {
-        eprintln!("{e}");
-    }
+    let (files, missing, unreadable) = scan_files_detailed(&args.paths, &exclude);
+    print_scan_errors(&missing, &unreadable);
     let config_error =
         root_error.or_else(|| files.iter().find_map(|f| resolver.try_resolve(f).err()));
     if let Some(e) = config_error {

@@ -7,7 +7,7 @@ use super::{Config, ConfigError};
 /// Returns [`ConfigError::Parse`] when the text is not a valid config.
 pub fn parse_config(text: &str) -> Result<Config, ConfigError> {
     serde_yaml::from_str(text).map_err(|e| ConfigError::Parse {
-        path: "linecheck.yml".into(),
+        path: None,
         message: e.to_string(),
     })
 }
