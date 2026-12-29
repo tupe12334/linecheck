@@ -1,4 +1,5 @@
 //! YAML configuration loading and hierarchical config resolution.
+mod cache;
 mod load;
 mod parse;
 mod resolver;

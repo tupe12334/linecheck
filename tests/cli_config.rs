@@ -72,6 +72,7 @@ fn unreadable_config_exits_nonzero_with_lc002() {
         stderr.contains("error[LC002]: cannot read config file"),
         "{stderr}"
     );
+    assert!(!stderr.contains("os error"), "{stderr}");
 }
 
 #[test]

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 /// Why a config file could not be used.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum ConfigError {
     /// The file exists but could not be read.
     Read {

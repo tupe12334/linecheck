@@ -8,6 +8,7 @@ mod config;
 mod config_display;
 mod cwd;
 mod path;
+mod plain;
 mod read;
 mod walk;
 pub use config::ConfigError;

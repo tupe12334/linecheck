@@ -32,6 +32,15 @@ fn try_resolve_missing_explicit_config_is_error() {
 }
 
 #[test]
+fn resolve_treats_an_invalid_config_as_absent_each_time() {
+    let dir = TempDir::new().unwrap();
+    let mut resolver = ConfigResolver::new(Some(dir.path().join("nope.yml")), "linecheck.yml");
+    for name in ["a.txt", "b.txt"] {
+        assert!(resolver.resolve(&dir.path().join(name)).is_none());
+    }
+}
+
+#[test]
 fn try_resolve_parentless_path_is_none() {
     let mut resolver = ConfigResolver::new(None, "linecheck.yml");
     assert!(resolver.try_resolve(Path::new("")).unwrap().is_none());

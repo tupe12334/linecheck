@@ -1,6 +1,4 @@
-use crate::fatal::fail;
 use clap::{ArgGroup, Parser};
-use linecheck::ConfigError;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser, Debug)]
@@ -36,12 +34,10 @@ pub struct Args {
 
 impl Args {
     /// Returns the pinned config path, or `None` for hierarchical lookup.
-    /// An explicit `--config` that does not exist is fatal, even when it names the default file.
+    /// A missing explicit `--config` stays pinned, so resolving it fails even for the default name.
     pub fn config_path(&self) -> Option<PathBuf> {
         let c = self.config.as_ref()?;
-        if !c.exists() {
-            fail(&ConfigError::NotFound { path: c.clone() });
-        }
-        (c.strip_prefix(".").unwrap_or(c) != Path::new("linecheck.yml")).then(|| c.clone())
+        let default_name = c.strip_prefix(".").unwrap_or(c) == Path::new("linecheck.yml");
+        (!default_name || !c.exists()).then(|| c.clone())
     }
 }

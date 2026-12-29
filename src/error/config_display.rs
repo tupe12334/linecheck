@@ -1,4 +1,5 @@
 use super::ConfigError;
+use super::plain::{plain_io, plain_parse};
 use std::fmt;
 
 impl fmt::Display for ConfigError {
@@ -8,14 +9,14 @@ impl fmt::Display for ConfigError {
                 "LC002",
                 "cannot read config file",
                 path,
-                source.to_string(),
+                plain_io(source),
                 "make the file readable, or remove it",
             ),
             Self::Parse { path, message } => (
                 "LC001",
                 "invalid config file",
                 path,
-                message.clone(),
+                plain_parse(message),
                 "correct the YAML, or remove the unknown key named above",
             ),
             Self::NotFound { path } => {
