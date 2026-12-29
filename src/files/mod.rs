@@ -7,8 +7,11 @@ use std::path::PathBuf;
 /// Collect all files reachable from `paths`, skipping excluded or hidden paths.
 #[must_use]
 pub fn collect_files(paths: &[PathBuf], exclude: &[String]) -> Vec<PathBuf> {
-    let (files, missing, _) = scan_files(paths, exclude);
+    let (files, missing, failed) = scan_files(paths, exclude);
     for e in &missing {
+        eprintln!("{e}");
+    }
+    for e in &failed {
         eprintln!("{e}");
     }
     files

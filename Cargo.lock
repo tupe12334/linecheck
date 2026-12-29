@@ -267,7 +267,6 @@ dependencies = [
  "linecheck",
  "serde",
  "serde-wasm-bindgen",
- "serde_yaml",
  "wasm-bindgen",
 ]
 
@@ -278,7 +277,6 @@ dependencies = [
  "linecheck",
  "serde",
  "serde_json",
- "serde_yaml",
 ]
 
 [[package]]

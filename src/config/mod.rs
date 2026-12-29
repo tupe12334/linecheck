@@ -1,10 +1,12 @@
 //! YAML configuration loading and hierarchical config resolution.
 mod load;
+mod parse;
 mod resolver;
 mod validate;
 pub use crate::error::ConfigError;
 use crate::rule::Rule;
 pub use load::{load_config, try_load_config};
+pub use parse::parse_config;
 pub use resolver::ConfigResolver;
 use serde::Deserialize;
 pub(crate) use validate::warn_invalid_patterns;

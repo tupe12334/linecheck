@@ -19,7 +19,7 @@ fn main() -> Result<()> {
     let root_cfg = resolver
         .try_resolve(&cwd.join("__"))
         .unwrap_or_else(|e| fail(&e));
-    let (files, missing, scan_failed) = scan_files(
+    let (files, missing, unreadable) = scan_files(
         &args.paths,
         &root_cfg.map(|c| c.exclude).unwrap_or_default(),
     );
@@ -29,7 +29,10 @@ fn main() -> Result<()> {
     for e in &missing {
         eprintln!("{e}");
     }
-    let mut has_error = scan_failed || !missing.is_empty();
+    for e in &unreadable {
+        eprintln!("{e}");
+    }
+    let mut has_error = !missing.is_empty() || !unreadable.is_empty();
     if args.json {
         print_json(&files, &mut resolver, &opts, args.status, &mut has_error);
     } else if args.status {

@@ -1,6 +1,7 @@
 use linecheck::{
     checker::{CheckOptions, check_file},
     config::ConfigResolver,
+    error::ReadError,
     result::FileResult,
 };
 use std::path::{Path, PathBuf};
@@ -9,7 +10,11 @@ use std::path::{Path, PathBuf};
 fn check(f: &Path, resolver: &mut ConfigResolver, opts: &CheckOptions) -> Option<FileResult> {
     let cfg = resolver.try_resolve(f).inspect_err(|e| eprintln!("{e}"));
     check_file(f, cfg.ok()?.as_ref(), opts)
-        .inspect_err(|e| eprintln!("Error: {e}"))
+        .map_err(|source| ReadError {
+            path: f.to_path_buf(),
+            source,
+        })
+        .inspect_err(|e| eprintln!("{e}"))
         .ok()
 }
 

@@ -1,6 +1,6 @@
 use crate::memory::{leak, read_bytes, read_str};
 use crate::result::CheckResult;
-use linecheck::{CheckOptions, Config, check_content};
+use linecheck::{CheckOptions, check_content, parse_config};
 use std::path::Path;
 
 /// Check in-memory file content against a `linecheck.yml`-style config.
@@ -26,7 +26,7 @@ pub unsafe extern "C" fn check(
     let content = unsafe { read_bytes(content_ptr, content_len) };
     let config_yaml = (config_len > 0).then(|| unsafe { read_str(config_ptr, config_len) });
 
-    let out = match config_yaml.map(serde_yaml::from_str::<Config>) {
+    let out = match config_yaml.map(parse_config) {
         Some(Err(e)) => CheckResult::config_error(e.to_string()),
         Some(Ok(config)) => CheckResult::from(check_content(
             Path::new(filename),

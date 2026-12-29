@@ -47,7 +47,7 @@ fn load_config_unreadable_path_is_an_error() {
     let dir = TempDir::new().unwrap();
     let msg = try_load_config(dir.path()).unwrap_err().to_string();
     assert!(
-        msg.starts_with("error[LC002]: invalid config file "),
+        msg.starts_with("error[LC002]: cannot read config file "),
         "{msg}"
     );
 }

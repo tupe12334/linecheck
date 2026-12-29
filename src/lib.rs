@@ -25,8 +25,8 @@ pub mod result;
 pub mod rule;
 
 pub use checker::{CheckOptions, check_content, check_file};
-pub use config::{Config, ConfigResolver, load_config, try_load_config};
-pub use error::{ConfigError, PathError};
+pub use config::{Config, ConfigResolver, load_config, parse_config, try_load_config};
+pub use error::{ConfigError, PathError, ReadError, WalkError};
 pub use files::{collect_files, scan_files};
 pub use preset::Preset;
 pub use result::{FileResult, Status};

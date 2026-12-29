@@ -10,7 +10,7 @@
 //! reimplementing the check logic.
 mod result;
 
-use linecheck::{CheckOptions, Config, check_content};
+use linecheck::{CheckOptions, check_content, parse_config};
 use result::CheckResult;
 use std::path::Path;
 use wasm_bindgen::prelude::*;
@@ -29,9 +29,9 @@ pub fn check(
     config_yaml: Option<String>,
 ) -> Result<JsValue, JsValue> {
     let config = config_yaml
-        .map(|yaml| serde_yaml::from_str::<Config>(&yaml))
+        .map(|yaml| parse_config(&yaml))
         .transpose()
-        .map_err(|e| JsValue::from_str(&format!("invalid linecheck config: {e}")))?;
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
 
     let result = check_content(
         Path::new(filename),

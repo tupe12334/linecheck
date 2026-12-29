@@ -62,6 +62,19 @@ fn explicit_config_with_unknown_key_exits_nonzero() {
 }
 
 #[test]
+fn unreadable_config_exits_nonzero_with_lc002() {
+    let tmp = project(None);
+    std::fs::create_dir(tmp.path().join("custom.yml")).unwrap();
+    let out = run_in(tmp.path(), &["--config", "custom.yml", "."]);
+    assert_eq!(out.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("error[LC002]: cannot read config file"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn valid_config_exits_zero() {
     let tmp = project(Some("exclude:\n  - \"*.md\"\n"));
     assert!(run_in(tmp.path(), &["."]).status.success());

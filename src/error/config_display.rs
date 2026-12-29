@@ -3,15 +3,17 @@ use std::fmt;
 
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (code, path, problem, fix) = match self {
+        let (code, what, path, problem, fix) = match self {
             Self::Read { path, source } => (
                 "LC002",
+                "cannot read config file",
                 path,
                 source.to_string(),
                 "make the file readable, or remove it",
             ),
             Self::Parse { path, message } => (
                 "LC001",
+                "invalid config file",
                 path,
                 message.clone(),
                 "correct the YAML, or remove the unknown key named above",
@@ -26,7 +28,7 @@ impl fmt::Display for ConfigError {
         };
         write!(
             f,
-            "error[{code}]: invalid config file {}\n  problem: {problem}\n  fix: {fix}, then rerun",
+            "error[{code}]: {what} {}\n  problem: {problem}\n  fix: {fix}, then rerun",
             path.display()
         )
     }
