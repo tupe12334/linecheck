@@ -18,18 +18,18 @@ Stop your AI agent from turning one file into a monolith. `linecheck` enforces p
 
 ## Why linecheck?
 
-Counting lines is easy; enforcing a limit is the actual problem. `cloc`, `tokei`, and `scc` report line counts but have no concept of a threshold — no exit code you can gate CI on. ESLint's `max-lines` gates CI, but only inside a JS/TS ESLint setup, and applies one limit repo-wide. A `wc -l` script in CI can fail a build, but every warn/error tier, per-glob override, and ignore rule has to be hand-rolled and re-maintained.
+Counting lines is easy; enforcing a limit is the actual problem. `cloc`, `tokei`, and `scc` report line counts but have no concept of a threshold — no exit code you can gate CI on. Many linters have a file-length rule: ESLint `max-lines`, Pylint `max-module-lines`, SwiftLint `file_length`. Each one gates CI, but only for its own language, so a mixed codebase needs a separate rule, config, and limit per linter, and nothing covers the files no linter reads. A `wc -l` script in CI can fail a build, but every warn/error tier, per-glob override, and ignore rule has to be hand-rolled and re-maintained.
 
-| | `linecheck` | `cloc` / `tokei` / `scc` | ESLint `max-lines` | `wc -l` script |
+| | `linecheck` | `cloc` / `tokei` / `scc` | Linter file-length rule | `wc -l` script |
 | --- | --- | --- | --- | --- |
-| Per-file / per-glob thresholds | ✅ | ❌ | one rule per config | hand-rolled |
-| Warn vs. error tiers | ✅ | ❌ | ❌ | hand-rolled |
-| CI-friendly exit codes | ✅ | ❌ | ✅ (JS/TS only) | ✅ (hand-rolled) |
+| Per-file / per-glob thresholds | ✅ | ❌ | depends on the linter (ESLint: `files` globs) | hand-rolled |
+| Warn vs. error tiers | ✅ | ❌ | depends on the linter (SwiftLint: yes, ESLint: one severity per file) | hand-rolled |
+| CI-friendly exit codes | ✅ | ❌ | ✅ (its own language only) | ✅ (hand-rolled) |
 | Language-agnostic | ✅ | ✅ | ❌ | ✅ |
-| `.gitignore`-style nested config | ✅ | ❌ | partial (`overrides`) | ❌ |
-| `--json` / `--status` for dashboards | ✅ | partial | ❌ | ❌ |
+| `.gitignore`-style nested config | ✅ | ❌ | depends on the linter | ❌ |
+| `--json` / `--status` for dashboards | ✅ | partial (JSON counts, no limits) | partial (JSON violations, no headroom) | ❌ |
 
-Use `cloc`/`tokei`/`scc` for a one-off repo-wide line-count report. Use `linecheck` when you want that check enforced automatically, per language, per directory, every PR.
+Use `cloc`/`tokei`/`scc` for a one-off repo-wide line-count report. Use `linecheck` when you want that check enforced automatically, per language, per directory, every PR. If your codebase is a single language and its linter already has a file-length rule, that rule may be all you need.
 
 ## Installation
 
